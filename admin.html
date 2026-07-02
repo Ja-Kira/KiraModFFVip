@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 30%, rgba(108,71,255,0.15) 0%, transparent 70%);
+    }
+    .login-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 36px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    .login-icon { font-size: 2.4rem; margin-bottom: 12px; }
+    .login-box h2 { margin-bottom: 6px; font-size: 1.5rem; }
+    .login-box p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+    .login-box input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      text-align: center;
+      letter-spacing: 0.15em;
+    }
+    .login-box input:focus { border-color: var(--primary); }
+    .login-box .btn { width: 100%; margin-top: 4px; padding: 12px; font-size: 1rem; }
+    .login-error {
+      display: none;
+      color: #ff5e5e;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+    .login-error.show { display: block; }
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-icon">🔐</div>
+      <h2>Admin Access</h2>
+      <p>Enter the admin password to view the database.</p>
+      <input type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter') tryLogin()" />
+      <button class="btn btn-primary" onclick="tryLogin()">Login</button>
+      <div class="login-error" id="login-error">❌ Incorrect password. Try again.</div>
+      <br />
+      <a href="index.html" class="back-link">← Back to store</a>
+    </div>
+  </div>
+
+  <script>
+    // If already authenticated in this session, skip login
+    if (sessionStorage.getItem('admin_auth') === 'true') {
+      window.location.href = 'database.html';
+    }
+
+    function tryLogin() {
+      const pw = document.getElementById('pw-input').value;
+      if (pw === 'kuipu') {
+        sessionStorage.setItem('admin_auth', 'true');
+        window.location.href = 'database.html';
+      } else {
+        const err = document.getElementById('login-error');
+        err.classList.add('show');
+        document.getElementById('pw-input').value = '';
+        document.getElementById('pw-input').focus();
+        setTimeout(() => err.classList.remove('show'), 3000);
+      }
+    }
+  </script>
+</body>
+</html>

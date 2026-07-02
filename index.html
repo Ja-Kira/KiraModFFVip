@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebBuy – Buy Now</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="logo">⚡ WebBuy</div>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="#pricing" class="btn btn-primary">Buy Now</a>
+      <a href="wallet.html" class="btn btn-outline">💳 <span id="nav-balance">$0.00</span></a>
+      <span id="nav-auth"></span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <h1>The App That Changes Everything</h1>
+      <p class="subtitle">Powerful, fast, and easy to use. Get started in minutes.</p>
+      <a href="#pricing" class="btn btn-primary btn-large">Get WebBuy →</a>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <h2>Why WebBuy?</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <span class="icon">🚀</span>
+          <h3>Blazing Fast</h3>
+          <p>Optimized performance so you can get things done without waiting.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🔒</span>
+          <h3>Secure</h3>
+          <p>Industry-standard encryption keeps your data safe at all times.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🎨</span>
+          <h3>Beautiful UI</h3>
+          <p>Clean, intuitive design that anyone can pick up instantly.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">☁️</span>
+          <h3>Cloud Sync</h3>
+          <p>Access your work from any device, anywhere in the world.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing" id="pricing">
+    <div class="style-selector">
+      <span class="style-label">Theme</span>
+      <button class="style-btn active" data-theme="dark" title="Dark">🌑 Dark</button>
+      <button class="style-btn" data-theme="light" title="Light">☀️ Light</button>
+      <button class="style-btn" data-theme="neon" title="Neon">🟢 Neon</button>
+      <button class="style-btn" data-theme="ocean" title="Ocean">🌊 Ocean</button>
+    </div>
+    <div class="container">
+      <h2>Shop New Arrivals</h2>
+      <p class="section-sub">Pick your favorite style and choose the right rental period in one step. Every card includes a duration dropdown for a smoother shopping experience.</p>
+      <div class="pricing-grid">
+
+        <div class="pricing-card product-card" data-plan="Classic Tee" data-price="$24" data-price-1-day="$20" data-price-3-days="$24" data-price-7-days="$26" data-price-15-days="$28" data-price-30-days="$30" onclick="selectPlan(this)" role="button" tabindex="0" aria-label="Select Classic Tee">
+          <div class="select-check">✓</div>
+          <div class="card-head">
+            <h3>Classic Tee</h3>
+            <p class="plan-subtitle">Soft cotton, everyday comfort</p>
+          </div>
+          <div class="product-image">
+            <img src="image/classic-tee.jpg" alt="Classic Tee" onerror="this.src='image/modad.jpg'; this.onerror=null;" />
+          </div>
+          <div class="price">$24</div>
+          <ul class="product-features">
+            <li>✅ Premium cotton fabric</li>
+            <li>✅ Relaxed fit</li>
+            <li>✅ Machine washable</li>
+          </ul>
+          <label class="size-picker">
+            <span>Select duration</span>
+            <select onchange="event.stopPropagation(); setProductSize(this)">
+              <option value="1 Day">1 Day</option>
+              <option value="3 Days" selected>3 Days</option>
+              <option value="7 Days">7 Days</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+            </select>
+          </label>
+          <div class="size-hint">Chosen duration: <strong class="selected-size">3 Days</strong></div>
+          <button class="btn btn-outline card-buy-btn" onclick="event.stopPropagation(); selectAndBuy(this.closest('.pricing-card'))">Add to Bag</button>
+        </div>
+
+        <div class="pricing-card featured product-card" data-plan="Street Hoodie" data-price="$49" data-price-1-day="$45" data-price-3-days="$49" data-price-7-days="$52" data-price-15-days="$55" data-price-30-days="$58" onclick="selectPlan(this)" role="button" tabindex="0" aria-label="Select Street Hoodie">
+          <div class="badge">Bestseller</div>
+          <div class="select-check">✓</div>
+          <div class="card-head">
+            <h3>Street Hoodie</h3>
+            <p class="plan-subtitle">Cozy, modern, and oversized</p>
+          </div>
+          <div class="product-image">
+            <img src="image/street-hoodie.jpg" alt="Street Hoodie" onerror="this.src='image/modad.jpg'; this.onerror=null;" />
+          </div>
+          <div class="price">$49</div>
+          <ul class="product-features">
+            <li>✅ Warm fleece interior</li>
+            <li>✅ Adjustable drawstring</li>
+            <li>✅ Everyday streetwear look</li>
+          </ul>
+          <label class="size-picker">
+            <span>Select duration</span>
+            <select onchange="event.stopPropagation(); setProductSize(this)">
+              <option value="1 Day">1 Day</option>
+              <option value="3 Days" selected>3 Days</option>
+              <option value="7 Days">7 Days</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+            </select>
+          </label>
+          <div class="size-hint">Chosen duration: <strong class="selected-size">3 Days</strong></div>
+          <button class="btn btn-primary card-buy-btn" onclick="event.stopPropagation(); selectAndBuy(this.closest('.pricing-card'))">Add to Bag</button>
+        </div>
+
+        <div class="pricing-card product-card" data-plan="Jogger Pants" data-price="$36" data-price-1-day="$32" data-price-3-days="$36" data-price-7-days="$39" data-price-15-days="$42" data-price-30-days="$45" onclick="selectPlan(this)" role="button" tabindex="0" aria-label="Select Jogger Pants">
+          <div class="select-check">✓</div>
+          <div class="card-head">
+            <h3>Jogger Pants</h3>
+            <p class="plan-subtitle">Lightweight comfort for all day</p>
+          </div>
+          <div class="product-image">
+            <img src="image/jogger-pants.jpg" alt="Jogger Pants" onerror="this.src='image/modad.jpg'; this.onerror=null;" />
+          </div>
+          <div class="price">$36</div>
+          <ul class="product-features">
+            <li>✅ Soft brushed fabric</li>
+            <li>✅ Tapered leg fit</li>
+            <li>✅ Two side pockets</li>
+          </ul>
+          <label class="size-picker">
+            <span>Select duration</span>
+            <select onchange="event.stopPropagation(); setProductSize(this)">
+              <option value="1 Day">1 Day</option>
+              <option value="3 Days" selected>3 Days</option>
+              <option value="7 Days">7 Days</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+            </select>
+          </label>
+          <div class="size-hint">Chosen duration: <strong class="selected-size">3 Days</strong></div>
+          <button class="btn btn-outline card-buy-btn" onclick="event.stopPropagation(); selectAndBuy(this.closest('.pricing-card'))">Add to Bag</button>
+        </div>
+
+        <div class="pricing-card product-card" data-plan="Lightweight Jacket" data-price="$54" data-price-1-day="$48" data-price-3-days="$54" data-price-7-days="$58" data-price-15-days="$62" data-price-30-days="$66" onclick="selectPlan(this)" role="button" tabindex="0" aria-label="Select Lightweight Jacket">
+          <div class="select-check">✓</div>
+          <div class="card-head">
+            <h3>Lightweight Jacket</h3>
+            <p class="plan-subtitle">Perfect for travel and layering</p>
+          </div>
+          <div class="product-image">
+            <img src="image/lightweight-jacket.jpg" alt="Lightweight Jacket" onerror="this.src='image/modad.jpg'; this.onerror=null;" />
+          </div>
+          <div class="price">$54</div>
+          <ul class="product-features">
+            <li>✅ Wind-resistant shell</li>
+            <li>✅ Packable design</li>
+            <li>✅ Zip pockets</li>
+          </ul>
+          <label class="size-picker">
+            <span>Select duration</span>
+            <select onchange="event.stopPropagation(); setProductSize(this)">
+              <option value="1 Day">1 Day</option>
+              <option value="3 Days" selected>3 Days</option>
+              <option value="7 Days">7 Days</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+            </select>
+          </label>
+          <div class="size-hint">Chosen duration: <strong class="selected-size">3 Days</strong></div>
+          <button class="btn btn-outline card-buy-btn" onclick="event.stopPropagation(); selectAndBuy(this.closest('.pricing-card'))">Add to Bag</button>
+        </div>
+
+        <div class="pricing-card product-card" data-plan="Premium Cap" data-price="$18" data-price-1-day="$15" data-price-3-days="$18" data-price-7-days="$20" data-price-15-days="$22" data-price-30-days="$24" onclick="selectPlan(this)" role="button" tabindex="0" aria-label="Select Premium Cap">
+          <div class="select-check">✓</div>
+          <div class="card-head">
+            <h3>Premium Cap</h3>
+            <p class="plan-subtitle">Minimal style with a structured fit</p>
+          </div>
+          <div class="product-image">
+            <img src="image/premium-cap.jpg" alt="Premium Cap" onerror="this.src='image/modad.jpg'; this.onerror=null;" />
+          </div>
+          <div class="price">$18</div>
+          <ul class="product-features">
+            <li>✅ Adjustable strap</li>
+            <li>✅ Breathable cotton blend</li>
+            <li>✅ Everyday carry ready</li>
+          </ul>
+          <label class="size-picker">
+            <span>Select duration</span>
+            <select onchange="event.stopPropagation(); setProductSize(this)">
+              <option value="1 Day">1 Day</option>
+              <option value="3 Days" selected>3 Days</option>
+              <option value="7 Days">7 Days</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+            </select>
+          </label>
+          <div class="size-hint">Chosen duration: <strong class="selected-size">3 Days</strong></div>
+          <button class="btn btn-outline card-buy-btn" onclick="event.stopPropagation(); selectAndBuy(this.closest('.pricing-card'))">Add to Bag</button>
+        </div>
+
+        <div class="pricing-card product-card" data-plan="Travel Tote" data-price="$32" data-price-1-day="$28" data-price-3-days="$32" data-price-7-days="$35" data-price-15-days="$38" data-price-30-days="$40" onclick="selectPlan(this)" role="button" tabindex="0" aria-label="Select Travel Tote">
+          <div class="select-check">✓</div>
+          <div class="card-head">
+            <h3>Travel Tote</h3>
+            <p class="plan-subtitle">Roomy and ready for weekends away</p>
+          </div>
+          <div class="product-image">
+            <img src="image/travel-tote.jpg" alt="Travel Tote" onerror="this.src='image/modad.jpg'; this.onerror=null;" />
+          </div>
+          <div class="price">$32</div>
+          <ul class="product-features">
+            <li>✅ Durable canvas body</li>
+            <li>✅ Multiple storage pockets</li>
+            <li>✅ Lightweight carry</li>
+          </ul>
+          <label class="size-picker">
+            <span>Select duration</span>
+            <select onchange="event.stopPropagation(); setProductSize(this)">
+              <option value="1 Day">1 Day</option>
+              <option value="3 Days" selected>3 Days</option>
+              <option value="7 Days">7 Days</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+            </select>
+          </label>
+          <div class="size-hint">Chosen duration: <strong class="selected-size">3 Days</strong></div>
+          <button class="btn btn-outline card-buy-btn" onclick="event.stopPropagation(); selectAndBuy(this.closest('.pricing-card'))">Add to Bag</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Can I cancel anytime? <span>+</span>
+          </button>
+          <div class="faq-answer">Yes. You can cancel your subscription at any time with no penalty.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Is there a free trial? <span>+</span>
+          </button>
+          <div class="faq-answer">Yes, all paid plans come with a 14-day free trial. No credit card required.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            What payment methods do you accept? <span>+</span>
+          </button>
+          <div class="faq-answer">We accept all major credit cards, PayPal, and bank transfers for Enterprise plans.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 WebBuy. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Contact</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STICKY BUY BAR -->
+  <div class="buy-bar" id="buy-bar">
+    <div class="buy-bar-inner">
+      <div class="buy-bar-info">
+        <span class="buy-bar-plan" id="buy-bar-plan">Pro</span>
+        <span class="buy-bar-price" id="buy-bar-price">$9/mo</span>
+      </div>
+      <button class="btn btn-primary" onclick="handlePurchase(document.getElementById('buy-bar-plan').textContent)">
+        Buy Now →
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3 id="modal-title">Complete Your Purchase</h3>
+      <p id="modal-desc">You selected the <strong id="plan-name"></strong> plan.</p>
+      <input type="text" placeholder="Full Name" id="name-input" />
+      <input type="tel" placeholder="Phone Number" id="phone-input" />
+
+      <!-- PAYMENT METHOD -->
+      <div class="pay-method-section" id="pay-method-section">
+        <p class="pay-method-label">Payment Method</p>
+        <div class="pay-method-row">
+          <button type="button" class="pay-method-btn active" data-method="wallet" onclick="setPayMethod('wallet')">
+            💳 Wallet <span class="pay-method-bal" id="modal-wallet-bal">$0.00</span>
+          </button>
+        </div>
+        <p class="pay-insufficient" id="pay-insufficient" style="display:none">
+          Insufficient balance. <a href="wallet.html">Recharge wallet →</a>
+        </p>
+      </div>
+
+      <!-- INVOICE -->
+      <div class="invoice">
+        <div class="invoice-title">Invoice Summary</div>
+        <div class="invoice-row">
+          <span>Plan</span>
+          <span id="inv-plan">—</span>
+        </div>
+        <div class="invoice-row">
+          <span>Price</span>
+          <span id="inv-price">—</span>
+        </div>
+        <div class="invoice-row">
+          <span>Tax (10%)</span>
+          <span id="inv-tax">—</span>
+        </div>
+        <div class="invoice-divider"></div>
+        <div class="invoice-row invoice-total">
+          <span>Total</span>
+          <span id="inv-total">—</span>
+        </div>
+      </div>
+      <div class="modal-success" id="modal-success" style="display:none">
+        <div class="success-icon">🎉</div>
+        <h4>Purchase Complete!</h4>
+        <p id="success-msg">Your plan is ready.</p>
+        <button class="btn btn-primary" onclick="closeModal()">Done</button>
+      </div>
+      <div class="modal-actions" id="modal-actions">
+        <button class="btn btn-primary" id="confirm-btn" onclick="submitPurchase()">Confirm Purchase</button>
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateNavBalance() {
+      try {
+        const raw = localStorage.getItem('current_user');
+        if (!raw) {
+          document.getElementById('nav-balance').textContent = '$0.00';
+          return;
+        }
+        const bal = parseFloat(localStorage.getItem('wallet_balance') || '0');
+        document.getElementById('nav-balance').textContent = '$' + bal.toFixed(2);
+      } catch (e) {
+        document.getElementById('nav-balance').textContent = '$0.00';
+      }
+    }
+    updateNavBalance();
+    window.addEventListener('storage', updateNavBalance);
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

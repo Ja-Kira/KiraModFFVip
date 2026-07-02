@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Wallet</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+body{background:var(--bg)}
+.w-header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.w-header .logo{font-size:1.2rem;font-weight:700}
+.w-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.w-nav a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:6px 14px;border-radius:8px;border:1px solid transparent;transition:all .2s}
+.w-nav a:hover{color:var(--text);border-color:var(--border)}
+.w-nav a.active{color:var(--primary);border-color:var(--primary);background:rgba(108,71,255,.08)}
+.wallet-page{max-width:900px;margin:36px auto;padding:0 24px}
+.balance-card{background:linear-gradient(135deg,#1e1830 0%,#23232f 100%);border:1px solid var(--primary);border-radius:20px;padding:36px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;margin-bottom:28px}
+.balance-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.balance-amount{font-size:3rem;font-weight:900;color:var(--primary);line-height:1}
+.balance-amount sub{font-size:1.2rem;color:var(--muted);font-weight:400;margin-left:4px}
+.balance-meta{font-size:.8rem;color:var(--muted);margin-top:8px}
+.balance-actions{display:flex;gap:10px;flex-wrap:wrap}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:24px}
+.tab-row{display:flex;gap:4px;margin-bottom:24px;background:var(--surface2);border-radius:12px;padding:4px}
+.tab-btn{flex:1;background:none;border:none;color:var(--muted);border-radius:9px;padding:10px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s}
+.tab-btn.active{background:var(--primary);color:#fff}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.field-group{margin-bottom:14px}
+.field-label{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.field-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 14px;font-size:.95rem;outline:none;transition:border-color .2s}
+.field-input:focus{border-color:var(--primary)}
+.amount-wrap{position:relative}
+.amount-sym{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;font-size:1rem;pointer-events:none}
+.amount-wrap .field-input{padding-left:28px;font-size:1.1rem;font-weight:700}
+.code-wrap{position:relative}
+.code-input{width:100%;background:var(--surface2);border:2px solid var(--border);border-radius:10px;color:var(--text);padding:13px 50px 13px 16px;font-size:1.3rem;font-weight:800;letter-spacing:.25em;text-align:center;outline:none;transition:border-color .2s}
+.code-input:focus{border-color:var(--primary)}
+.code-input.valid{border-color:#4ade80;background:rgba(74,222,128,.06)}
+.code-input.invalid{border-color:#ff5e5e;background:rgba(255,94,94,.06)}
+.code-status{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:1.2rem}
+.code-hint{font-size:.75rem;color:var(--muted);margin-top:6px}
+.quick-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.quick-btn{background:var(--surface2);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:8px 18px;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s}
+.quick-btn:hover,.quick-btn.active{border-color:var(--primary);color:var(--primary);background:rgba(108,71,255,.08)}
+.method-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.method-btn{flex:1;min-width:100px;background:var(--surface2);border:2px solid var(--border);color:var(--muted);border-radius:10px;padding:10px 14px;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;text-align:center}
+.method-btn:hover{border-color:var(--primary);color:var(--text)}
+.method-btn.active{border-color:var(--primary);color:var(--primary);background:rgba(108,71,255,.08)}
+.recharge-info{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.rinfo-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.rinfo-row:last-of-type{border-bottom:none}
+.rinfo-row span{color:var(--muted)}
+.rinfo-row strong{color:var(--text);font-weight:700}
+.rinfo-hint{margin-top:10px;font-size:.78rem;color:var(--primary);background:rgba(108,71,255,.08);border-radius:8px;padding:8px 12px}
+/* Pay button row */
+.pay-row{display:flex;gap:10px;margin-top:4px}
+.btn-pay{flex:1;padding:13px;font-size:1rem;background:linear-gradient(135deg,#6c47ff,#0ea5e9);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.btn-pay:hover{opacity:.88}
+/* QR Modal */
+.qr-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;align-items:center;justify-content:center}
+.qr-overlay.active{display:flex}
+.qr-modal{background:var(--surface2);border:1px solid var(--primary);border-radius:20px;padding:32px 28px;width:100%;max-width:380px;text-align:center;position:relative}
+.qr-modal h3{font-size:1.2rem;margin-bottom:4px}
+.qr-modal .qr-sub{color:var(--muted);font-size:.88rem;margin-bottom:20px}
+.qr-amount-tag{display:inline-block;background:rgba(108,71,255,.15);color:var(--primary);font-size:1.4rem;font-weight:900;padding:8px 24px;border-radius:12px;margin-bottom:20px}
+.qr-box{display:flex;justify-content:center;margin-bottom:16px}
+.qr-box canvas,.qr-box img{border-radius:10px;padding:10px;background:#fff}
+.qr-method-tag{font-size:.78rem;color:var(--muted);margin-bottom:18px}
+.qr-close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1}
+.qr-close:hover{color:var(--text)}
+.tx-list{display:flex;flex-direction:column;gap:10px}
+.tx-item{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;transition:background .15s}
+.tx-item:hover{background:#2a2a38}
+.tx-left{display:flex;align-items:center;gap:14px}
+.tx-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.tx-icon.add{background:rgba(74,222,128,.15)}
+.tx-icon.deduct{background:rgba(255,94,94,.15)}
+.tx-icon.purchase{background:rgba(108,71,255,.15)}
+.tx-desc{font-size:.9rem;font-weight:600}
+.tx-date{font-size:.75rem;color:var(--muted);margin-top:2px}
+.tx-note{font-size:.75rem;color:var(--muted);font-style:italic}
+.tx-amount{font-size:1rem;font-weight:800}
+.tx-amount.add{color:#4ade80}
+.tx-amount.deduct{color:#ff5e5e}
+.tx-amount.purchase{color:var(--primary)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-icon{font-size:2.5rem;margin-bottom:10px}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 24px;font-size:.9rem;font-weight:600;color:var(--text);z-index:999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:#4ade80;color:#4ade80}
+.toast.error{border-color:#ff5e5e;color:#ff5e5e}
+.toast.warn{border-color:#facc15;color:#facc15}
+</style>
+</head>
+<body>
+<header class="w-header">
+  <div class="logo">&#9889; WebBuy</div>
+  <div class="w-nav">
+    <a href="index.html">&#127968; Store</a>
+    <a href="wallet.html" class="active">&#128179; Wallet</a>
+  </div>
+</header>
+
+<div class="wallet-page">
+
+  <!-- BALANCE -->
+  <div class="balance-card">
+    <div>
+      <div class="balance-label">Account Balance</div>
+      <div class="balance-amount" id="balance-display">$0.00<sub>USD</sub></div>
+      <div class="balance-meta" id="balance-meta">Last updated: &mdash;</div>
+    </div>
+    <div class="balance-actions">
+      <button class="btn btn-primary" onclick="openTab('recharge')">&#65291; Recharge</button>
+      <button class="btn btn-outline" onclick="openTab('history')">&#128220; History</button>
+      <button class="btn btn-outline" id="open-orders-btn" onclick="window.location.href='database.html'">&#128179; Order</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="panel">
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-recharge" onclick="openTab('recharge')">&#65291; Recharge</button>
+      <button class="tab-btn" id="tab-history" onclick="openTab('history')">&#128220; History</button>
+    </div>
+
+    <!-- RECHARGE TAB -->
+    <div class="tab-panel active" id="panel-recharge">
+
+      <div class="field-group">
+        <div class="field-label">Pay Via</div>
+        <div class="method-row">
+          <button class="method-btn active" id="r-m-acleda" onclick="setRMethod('acleda')">&#127981; ACLEDA</button>
+          <button class="method-btn"        id="r-m-khqr"   onclick="setRMethod('khqr')">&#9641; KHQR</button>
+        </div>
+      </div>
+
+      <div id="r-info-acleda" class="recharge-info">
+        <div class="rinfo-row"><span>Bank</span><strong>ACLEDA Bank</strong></div>
+        <div class="rinfo-row"><span>Account Name</span><strong>WebBuy Co., Ltd</strong></div>
+        <div class="rinfo-row"><span>Account No.</span><strong>100 234 567 890</strong></div>
+        <div class="rinfo-hint">Transfer via ACLEDA Unity or branch, then enter the 8-digit code below.</div>
+      </div>
+      <div id="r-info-khqr" class="recharge-info" style="display:none">
+        <div class="rinfo-row"><span>Merchant</span><strong>WebBuy Co., Ltd</strong></div>
+        <div class="rinfo-row"><span>Merchant ID</span><strong>855 0001 2345</strong></div>
+        <div class="rinfo-hint">Scan the KHQR code in your bank app, then enter the 8-digit code below.</div>
+      </div>
+
+      <div class="field-group" style="margin-top:16px">
+        <div class="field-label">Quick Amount</div>
+        <div class="quick-row">
+          <button class="quick-btn" onclick="setQuickR(5,this)">$5</button>
+          <button class="quick-btn" onclick="setQuickR(10,this)">$10</button>
+          <button class="quick-btn" onclick="setQuickR(20,this)">$20</button>
+          <button class="quick-btn" onclick="setQuickR(50,this)">$50</button>
+          <button class="quick-btn" onclick="setQuickR(100,this)">$100</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Amount</div>
+        <div class="amount-wrap">
+          <span class="amount-sym">$</span>
+          <input class="field-input" type="number" id="r-amount" placeholder="0.00" min="0.01" step="0.01" oninput="clearQuickR()"/>
+        </div>
+      </div>
+
+      <div class="field-group" id="code-block">
+        <div class="field-label">
+          <span>8-Digit Transaction Code</span>
+          <span id="code-badge" style="font-size:.72rem;color:var(--muted)">Required</span>
+        </div>
+        <div class="code-wrap">
+          <input class="code-input" type="text" id="r-code" placeholder="- - - - - - - -" maxlength="8" oninput="validateCode(this)"/>
+          <span class="code-status" id="code-icon"></span>
+        </div>
+        <div class="code-hint" id="code-hint">Enter the 8-digit code from your bank transfer receipt.</div>
+      </div>
+
+      <div class="pay-row">
+        <button class="btn btn-outline" style="flex:1;padding:13px;font-size:1rem" onclick="showPayQR()">&#128179; Pay</button>
+        <button id="confirm-payment-btn" class="btn btn-primary" style="flex:1;padding:13px;font-size:1rem" onclick="doRecharge()">&#10003; Confirm Payment</button>
+      </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="tab-panel" id="panel-history">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <button class="btn btn-outline" style="font-size:.78rem;padding:5px 12px" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div class="tx-list" id="tx-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="qr-overlay" id="qr-overlay" onclick="closeQR(event)">
+  <div class="qr-modal">
+    <button class="qr-close" onclick="closeQRModal()">&#10005;</button>
+    <h3>Scan to Pay</h3>
+    <p class="qr-sub" id="qr-sub">Point your bank app camera at this code</p>
+    <div class="qr-amount-tag" id="qr-amount-tag">$0.00</div>
+    <div class="qr-box" id="qr-box"></div>
+    <div class="qr-method-tag" id="qr-method-tag"></div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:4px" id="qr-footer-hint">Scan with your bank app to pay.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<!-- RECEIPT MODAL -->
+<div class="qr-overlay" id="receipt-overlay" onclick="closeReceipt(event)">
+  <div class="qr-modal receipt-modal" id="receipt-modal">
+    <button class="qr-close" onclick="closeReceipt()">&#10005;</button>
+    <h3 id="rcpt-title">Receipt</h3>
+    <div id="rcpt-body" style="text-align:left;padding:8px 0">
+      <div><strong>ID:</strong> <span id="rcpt-id">—</span></div>
+      <div><strong>Date:</strong> <span id="rcpt-date">—</span></div>
+      <div><strong>Name:</strong> <span id="rcpt-name">—</span></div>
+      <div><strong>Account:</strong> <span id="rcpt-username">—</span></div>
+      <div><strong>Plan:</strong> <span id="rcpt-plan">—</span></div>
+      <div><strong>Total:</strong> <span id="rcpt-total">—</span></div>
+      <div style="margin-top:10px"><strong>Payment:</strong> <span id="rcpt-payment">—</span></div>
+    </div>
+    <div style="text-align:center;margin-top:18px">
+      <button class="btn btn-primary" onclick="closeReceipt()">Close</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Payment URLs per method — replace with your real ACLEDA or KHQR payment links
+var PAY_URLS = {
+  acleda: 'https://acledabank.com.kh/pay/WebBuy',
+  khqr:   'https://bakong.nbc.gov.kh/WebBuy'
+};
+
+var METHOD_LABELS = { acleda:'ACLEDA Bank', khqr:'KHQR / Bakong' };
+
+/* ---- Storage ---- */
+function getBalance(){ return parseFloat(localStorage.getItem('wallet_balance')||'0'); }
+function setBalance(v){ localStorage.setItem('wallet_balance',v.toFixed(2)); localStorage.setItem('wallet_updated',new Date().toLocaleString()); }
+function getTxs(){ return JSON.parse(localStorage.getItem('wallet_tx')||'[]'); }
+function saveTxs(l){ localStorage.setItem('wallet_tx',JSON.stringify(l)); }
+function addTx(type,amount,desc,note){
+  var l=getTxs();
+  l.push({id:Date.now(),date:new Date().toLocaleString(),type:type,amount:amount.toFixed(2),desc:desc,note:note||''});
+  saveTxs(l);
+}
+
+/* ---- Render ---- */
+function renderBalance(){
+  var currentUser = getCurrentUser();
+  var b = currentUser ? getBalance() : 0;
+  document.getElementById('balance-display').innerHTML='$'+b.toFixed(2)+'<sub>USD</sub>';
+  document.getElementById('balance-meta').textContent = currentUser ? 'Last updated: '+(localStorage.getItem('wallet_updated')||'--') : 'Not logged in';
+
+  // Disable recharge controls when not logged in
+  var payBtn = document.querySelector('.pay-row .btn-outline');
+  var confirmBtn = document.getElementById('confirm-payment-btn');
+  var amountInput = document.getElementById('r-amount');
+  var codeInput = document.getElementById('r-code');
+  if (!currentUser) {
+    if (payBtn) payBtn.disabled = true;
+    if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.title = 'Login to confirm payment'; }
+    if (amountInput) amountInput.disabled = true;
+    if (codeInput) codeInput.disabled = true;
+    document.querySelectorAll('#panel-recharge .quick-btn').forEach(function(b){ b.disabled = true; });
+  } else {
+    if (payBtn) payBtn.disabled = false;
+    if (confirmBtn) { confirmBtn.disabled = false; confirmBtn.title = ''; }
+    if (amountInput) amountInput.disabled = false;
+    if (codeInput) codeInput.disabled = false;
+    document.querySelectorAll('#panel-recharge .quick-btn').forEach(function(b){ b.disabled = false; });
+  }
+}
+function renderHistory(){
+  var list=getTxs().slice().reverse();
+  var el=document.getElementById('tx-list');
+  if(!list.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">&#129523;</div><p>No transactions yet.</p></div>'; return; }
+  var icons={add:'&#11014;',deduct:'&#11015;',purchase:'&#128722;'};
+  el.innerHTML=list.map(function(tx){
+    var sign=tx.type==='add'?'+':'&#8722;';
+    var note=tx.note?'<div class="tx-note">'+tx.note+'</div>':'';
+    var orderBtn = '';
+    var m = String(tx.note||'').match(/PurchaseID:(\d+)/);
+    if (m) {
+      var pid = m[1];
+      orderBtn = '<button class="quick-btn" style="margin-left:12px" onclick="showReceipt('+pid+')">Order</button>';
+    }
+
+    return '<div class="tx-item"><div class="tx-left">'
+      +'<div class="tx-icon '+tx.type+'">'+(icons[tx.type]||'$')+'</div>'
+      +'<div><div class="tx-desc">'+tx.desc+'</div><div class="tx-date">'+tx.date+'</div>'+note+'</div>'
+      +'</div><div style="display:flex;align-items:center;gap:8px"><div class="tx-amount '+tx.type+'">'+sign+'$'+parseFloat(tx.amount).toFixed(2)+'</div>'+orderBtn+'</div></div>';
+  }).join('');
+}
+
+/* ---- Tabs ---- */
+function openTab(name){
+  ['recharge','history'].forEach(function(t){
+    document.getElementById('panel-'+t).classList.remove('active');
+    document.getElementById('tab-'+t).classList.remove('active');
+  });
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+/* ---- Code validation ---- */
+function isSequential(v){
+  // block 12345678, 87654321, 00000000, 11111111 etc.
+  if(/^(.)\1{7}$/.test(v)) return true; // all same char
+  var asc=true, desc=true;
+  for(var i=1;i<v.length;i++){
+    if(v.charCodeAt(i)!==v.charCodeAt(i-1)+1) asc=false;
+    if(v.charCodeAt(i)!==v.charCodeAt(i-1)-1) desc=false;
+  }
+  return asc||desc;
+}
+
+function validateCode(inp){
+  var v=inp.value.slice(0,8).toUpperCase();
+  inp.value=v;
+  var icon=document.getElementById('code-icon');
+  var hint=document.getElementById('code-hint');
+  var badge=document.getElementById('code-badge');
+  if(v.length===0){
+    inp.className='code-input'; icon.textContent=''; hint.style.color=''; hint.textContent='Enter the 8-character code from your bank transfer receipt.'; badge.textContent='Required';
+  } else if(v.length<8){
+    inp.className='code-input invalid'; icon.textContent='&#10007;'; hint.style.color='#ff5e5e'; hint.textContent=v.length+' / 8 characters entered.'; badge.textContent='';
+  } else if(isSequential(v)){
+    inp.className='code-input invalid'; icon.textContent='&#10007;'; hint.style.color='#ff5e5e'; hint.textContent='Sequential or repeated codes are not allowed (e.g. 12345678).'; badge.textContent='Invalid';
+  } else if(JSON.parse(localStorage.getItem('used_codes')||'[]').indexOf(v)!==-1){
+    inp.className='code-input invalid'; icon.textContent='&#10007;'; hint.style.color='#ff5e5e'; hint.textContent='This code has already been used.'; badge.textContent='Used';
+  } else {
+    inp.className='code-input valid'; icon.textContent='&#10003;'; hint.style.color='#4ade80'; hint.textContent='Code verified. Ready to confirm.'; badge.textContent='&#10003; Valid';
+  }
+}
+
+/* ---- Recharge method ---- */
+var rMethod='acleda';
+var paywayPollTimer = null;
+function setRMethod(m){
+  rMethod=m;
+  ['acleda','khqr'].forEach(function(x){
+    document.getElementById('r-m-'+x).classList.remove('active');
+    document.getElementById('r-info-'+x).style.display='none';
+  });
+  document.getElementById('r-m-'+m).classList.add('active');
+  document.getElementById('r-info-'+m).style.display='block';
+  var codeBlock=document.getElementById('code-block');
+  if(codeBlock) codeBlock.style.display='block';
+}
+
+/* ---- Quick amounts ---- */
+function setQuickR(v,btn){
+  document.getElementById('r-amount').value=v;
+  document.querySelectorAll('#panel-recharge .quick-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+}
+function clearQuickR(){ document.querySelectorAll('#panel-recharge .quick-btn').forEach(function(b){b.classList.remove('active');}); }
+
+function startPayment(){
+  return showPayQR();
+}
+
+/* ---- Show QR modal (ACLEDA / KHQR manual) ---- */
+function showPayQR(){
+  var raw=document.getElementById('r-amount').value.trim();
+  var amount=parseFloat(raw);
+  if(!raw||isNaN(amount)||amount<=0){ showToast('Enter an amount first.','error'); return; }
+
+  var label=METHOD_LABELS[rMethod];
+  var url=PAY_URLS[rMethod]+'?amount='+amount.toFixed(2);
+
+  document.getElementById('qr-amount-tag').textContent='$'+amount.toFixed(2);
+  document.getElementById('qr-sub').textContent='Scan with your '+label+' app';
+  document.getElementById('qr-method-tag').textContent='Method: '+label;
+
+  var box=document.getElementById('qr-box');
+  box.innerHTML='';
+  new QRCode(box,{ text:url, width:180, height:180, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.H });
+
+  document.getElementById('qr-overlay').classList.add('active');
+}
+function closeQRModal(){
+  document.getElementById('qr-overlay').classList.remove('active');
+}
+function closeQR(e){ if(e.target===document.getElementById('qr-overlay')) closeQRModal(); }
+
+function normalizeUser(user) {
+  if (!user) return null;
+  var email = String(user.email || '').trim();
+  var name = String(user.name || email || 'User').trim();
+  var base = String(user.username || user.email || name || 'user').trim();
+  var username = base.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 24) || 'user';
+  return Object.assign({}, user, { id: user.id || Date.now(), name: name, email: email, username: username });
+}
+
+function syncCurrentUser(user) {
+  var normalized = normalizeUser(user);
+  if (!normalized) {
+    localStorage.removeItem('current_user');
+    return null;
+  }
+  var users = getUsers();
+  var existing = users.find(function(u) {
+    return u.email === normalized.email || u.username === normalized.username;
+  });
+  var merged = Object.assign({}, existing || {}, normalized, { password: existing && existing.password ? existing.password : normalized.password || '' });
+  if (existing) {
+    users = users.map(function(u) {
+      return u.email === normalized.email || u.username === normalized.username ? merged : u;
+    });
+  } else {
+    users.push(merged);
+  }
+  saveUsers(users);
+  localStorage.setItem('current_user', JSON.stringify({ id: merged.id, name: merged.name, email: merged.email, username: merged.username }));
+  return merged;
+}
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem('users') || '[]');
+  } catch (err) {
+    return [];
+  }
+}
+
+function saveUsers(users) {
+  localStorage.setItem('users', JSON.stringify(users));
+}
+
+async function savePurchaseToServer(record) {
+  try {
+    await fetch('/api/purchases', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record),
+    });
+  } catch (err) {
+    console.warn('Unable to sync purchase to server', err);
+  }
+}
+
+function getCurrentUser() {
+  try {
+    var stored = JSON.parse(localStorage.getItem('current_user') || 'null');
+    return syncCurrentUser(stored);
+  } catch (err) {
+    return null;
+  }
+}
+
+function getCurrentAccount() {
+  var currentUser = getCurrentUser();
+  if (!currentUser) return null;
+  var account = getUsers().find(function(user) {
+    return user.username === currentUser.username || user.email === currentUser.email;
+  });
+  if (!account && currentUser.email) {
+    account = Object.assign({}, currentUser, { receivePermission: false });
+    saveUsers(getUsers().concat(account));
+  }
+  return account || null;
+}
+
+function updateUserPermission(username, allowed) {
+  if (!username) return;
+  var users = getUsers().map(function(user) {
+    return user.username === username || user.email === username ? Object.assign({}, user, { receivePermission: allowed }) : user;
+  });
+  saveUsers(users);
+}
+
+/* ---- Confirm recharge ---- */
+async function doRecharge(){
+  var raw=document.getElementById('r-amount').value.trim();
+  var code=document.getElementById('r-code').value.trim();
+  var amount=parseFloat(raw);
+  var label=METHOD_LABELS[rMethod];
+  if(!raw||isNaN(amount)||amount<=0){ showToast('Enter a valid amount.','error'); return; }
+  if(code.length!==8){ showToast('Enter a valid 8-character code.','error'); document.getElementById('r-code').focus(); return; }
+  if(isSequential(code)){ showToast('Sequential codes like 12345678 are not allowed.','error'); document.getElementById('r-code').focus(); return; }
+  var usedCodes=JSON.parse(localStorage.getItem('used_codes')||'[]');
+  if(usedCodes.indexOf(code)!==-1){ showToast('This code has already been used.','error'); document.getElementById('r-code').focus(); return; }
+
+  var currentUser = getCurrentUser();
+  if (!currentUser) {
+    showToast('You must be logged in to confirm payment and allow receive money. Redirecting to login...', 'error');
+    setTimeout(function() { window.location.href = 'login.html'; }, 1400);
+    return;
+  }
+
+  var currentAccount = getCurrentAccount();
+  if (!currentAccount) {
+    showToast('Logged-in user account not found. Please login again.','error');
+    setTimeout(function() { window.location.href = 'login.html'; }, 1400);
+    return;
+  }
+
+  usedCodes.push(code);
+  localStorage.setItem('used_codes',JSON.stringify(usedCodes));
+
+  document.getElementById('confirm-payment-btn').textContent = '✔ Verifying...';
+  document.getElementById('confirm-payment-btn').disabled = true;
+
+  // Record confirmed payment in admin purchases database and allow receive permission
+  var username = currentUser.username;
+  var name = currentUser.name || 'Guest';
+  updateUserPermission(username, true);
+  localStorage.setItem('current_user', JSON.stringify(Object.assign({}, currentUser, { receivePermission: true })));
+
+  var purchaseRecord = {
+    id: Date.now(),
+    date: new Date().toLocaleString(),
+    name: name,
+    username: username,
+    phone: '',
+    plan: 'Wallet Recharge',
+    price: '$' + amount.toFixed(2),
+    tax: '$0.00',
+    total: '$' + amount.toFixed(2),
+    status: 'Confirmed',
+    payment: label,
+    receivePermission: true,
+  };
+  var purchases = JSON.parse(localStorage.getItem('purchases')||'[]');
+  purchases.push(purchaseRecord);
+  localStorage.setItem('purchases', JSON.stringify(purchases));
+  await savePurchaseToServer(purchaseRecord);
+  var synced = JSON.parse(localStorage.getItem('wallet_synced_ids')||'[]');
+  synced.push(purchaseRecord.id);
+  localStorage.setItem('wallet_synced_ids', JSON.stringify(synced));
+
+  // Add a wallet transaction linked to this purchase so it appears in History with an Order button
+  addTx('add', amount, 'Wallet Recharge', 'PurchaseID:' + purchaseRecord.id);
+
+  document.getElementById('r-amount').value='';
+  document.getElementById('r-code').value='';
+  clearQuickR();
+  validateCode(document.getElementById('r-code'));
+  // Change confirm button into an Order button that opens the receipt for this purchase
+  var btn = document.getElementById('confirm-payment-btn');
+  btn.textContent = 'Order';
+  btn.disabled = false;
+  btn.onclick = function(){ showReceipt(purchaseRecord.id); };
+  btn.setAttribute('data-last-purchase', purchaseRecord.id);
+
+  renderBalance(); renderHistory();
+  showToast('Payment confirmed and permission to receive money is granted.','success');
+  openTab('history');
+}
+
+/* ---- Sync purchases ---- */
+function syncPurchases(){
+  var purchases=JSON.parse(localStorage.getItem('purchases')||'[]');
+  var synced=JSON.parse(localStorage.getItem('wallet_synced_ids')||'[]');
+  var balance=getBalance(); var changed=false;
+  purchases.forEach(function(p){
+    if(synced.indexOf(p.id)!==-1) return;
+    if(p.payment && p.payment !== 'Wallet'){ synced.push(p.id); changed=true; return; }
+    var amt=parseFloat((p.total||'').replace('$',''));
+    if(!isNaN(amt)&&amt>0){
+      addTx('purchase',amt,'Purchase - '+p.plan+' plan','By '+p.name);
+      balance-=amt; synced.push(p.id); changed=true;
+    } else {
+      synced.push(p.id); changed=true;
+    }
+  });
+  if(changed){ setBalance(balance<0?0:balance); localStorage.setItem('wallet_synced_ids',JSON.stringify(synced)); }
+}
+
+/* ---- Clear history ---- */
+function clearHistory(){
+  if(!confirm('Clear all transaction history?')) return;
+  localStorage.removeItem('wallet_tx'); localStorage.removeItem('wallet_synced_ids');
+  renderHistory();
+}
+
+/* ---- Toast ---- */
+function showToast(msg,type){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+(type||'')+' show';
+  setTimeout(function(){ t.className='toast '+(type||''); },3000);
+}
+
+/* ---- Receipt viewer ---- */
+function showReceipt(id){
+  var purchases = JSON.parse(localStorage.getItem('purchases')||'[]');
+  var p = purchases.find(function(x){ return String(x.id) === String(id); });
+  if(!p){ showToast('Receipt not found.','error'); return; }
+  document.getElementById('rcpt-id').textContent = p.id;
+  document.getElementById('rcpt-date').textContent = p.date;
+  document.getElementById('rcpt-name').textContent = p.name || '';
+  document.getElementById('rcpt-username').textContent = p.username || '';
+  document.getElementById('rcpt-plan').textContent = p.plan || '';
+  document.getElementById('rcpt-total').textContent = p.total || '';
+  document.getElementById('rcpt-payment').textContent = p.payment || '';
+  document.getElementById('receipt-overlay').classList.add('active');
+}
+
+function closeReceipt(e){
+  if(e && e.target && e.target===document.getElementById('receipt-overlay')){
+    document.getElementById('receipt-overlay').classList.remove('active');
+    return;
+  }
+  document.getElementById('receipt-overlay').classList.remove('active');
+}
+
+// Init
+syncPurchases(); renderBalance(); renderHistory(); setRMethod('acleda');
+</script>
+</body>
+</html>

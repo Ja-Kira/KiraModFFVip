@@ -1,0 +1,89 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register - WebBuy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Create Account</h1>
+    <form id="reg-form">
+      <label>Full name<input type="text" name="name" required /></label>
+      <label>Email<input type="email" name="email" required /></label>
+      <label>Password<input type="password" name="password" required /></label>
+      <button type="submit" class="btn btn-primary">Create account</button>
+    </form>
+    <p><a href="login.html">Already have an account? Login</a></p>
+    <div id="msg"></div>
+  </main>
+  <script>
+    function normalizeUser(user, fallbackEmail, fallbackName) {
+      if (!user) return null;
+      const email = String(user.email || fallbackEmail || '').trim();
+      const name = String(user.name || fallbackName || email || 'User').trim();
+      const base = String(user.username || user.email || email || name || 'user').trim();
+      const username = base.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 24) || 'user';
+      return { id: user.id || Date.now(), name, email, username, password: user.password || '' };
+    }
+
+    function syncLocalUser(user) {
+      const normalized = normalizeUser(user);
+      if (!normalized) return null;
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const existing = users.find(u => u.email === normalized.email);
+      const merged = { ...(existing || {}), ...normalized, password: existing?.password || normalized.password };
+      if (existing) {
+        const idx = users.findIndex(u => u.email === normalized.email);
+        users[idx] = merged;
+      } else {
+        users.push(merged);
+      }
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('current_user', JSON.stringify({ id: merged.id, name: merged.name, email: merged.email, username: merged.username }));
+      return { id: merged.id, name: merged.name, email: merged.email, username: merged.username };
+    }
+
+    async function registerServer(name, email, password) {
+      const res = await fetch('/api/register', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({name,email,password}) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Registration failed');
+      return data.user;
+    }
+
+    function registerLocal(name, email, password) {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      if (users.find(u => u.email === email)) throw new Error('Email exists');
+      const user = { id: Date.now(), name, email, username: email.split('@')[0], password: btoa(password), createdAt: new Date().toISOString() };
+      users.push(user);
+      localStorage.setItem('users', JSON.stringify(users));
+      return syncLocalUser(user);
+    }
+
+    document.getElementById('reg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const name = f.name.value.trim();
+      const email = f.email.value.trim();
+      const password = f.password.value;
+      const msgEl = document.getElementById('msg');
+      msgEl.textContent = '';
+      try {
+        const user = await registerServer(name, email, password);
+        syncLocalUser(user);
+        msgEl.textContent = 'Account created. Logging you in…';
+        setTimeout(() => window.location = '/', 700);
+      } catch (err) {
+        try {
+          registerLocal(name, email, password);
+          msgEl.textContent = 'Registered locally (offline). Logging you in…';
+          setTimeout(() => window.location = '/', 800);
+        } catch (err2) {
+          msgEl.textContent = err2.message || 'Registration failed';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

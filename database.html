@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – Purchase Database</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Admin Layout ── */
+    .admin-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .admin-header .logo { font-size: 1.2rem; font-weight: 700; }
+    .admin-header .badge-admin {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    .admin-actions { display: flex; gap: 10px; align-items: center; }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      padding: 28px 32px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      padding: 28px 32px;
+      overflow-x: auto;
+    }
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .table-toolbar h2 { font-size: 1.1rem; margin: 0; }
+    .search-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      outline: none;
+      width: 220px;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 720px;
+    }
+    thead tr {
+      background: var(--surface2);
+      border-bottom: 2px solid var(--border);
+    }
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: var(--surface2); }
+    td {
+      padding: 13px 16px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .badge-plan {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-plan.Starter    { background: #2a2a3a; color: #aaa; }
+    .badge-plan.Pro        { background: rgba(108,71,255,0.2); color: var(--primary); }
+    .badge-plan.Enterprise { background: rgba(14,165,233,0.15); color: #38bdf8; }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(0,200,100,0.15);
+      color: #4ade80;
+    }
+    .total-highlight { color: var(--primary); font-weight: 700; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.95rem; }
+
+    /* ── Delete row button ── */
+    .btn-delete {
+      background: none;
+      border: 1px solid var(--border);
+      color: #ff5e5e;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-delete:hover { background: rgba(255,94,94,0.12); border-color: #ff5e5e; }
+    .btn-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-toggle:hover { background: rgba(108,71,255,0.08); border-color: var(--primary); color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <!-- RECEIPT MODAL STYLES -->
+  <style>
+    .receipt-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:center;justify-content:center}
+    .receipt-overlay.active{display:flex}
+    .receipt-modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;width:92%;max-width:520px;color:var(--text)}
+    .receipt-modal h4{margin:0 0 8px}
+    .receipt-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)}
+  </style>
+
+  <!-- ADMIN HEADER -->
+  <header class="admin-header">
+    <div>
+      <span class="logo">⚡ WebBuy</span>
+      <span class="badge-admin">ADMIN</span>
+    </div>
+    <div class="admin-actions">
+      <a href="wallet.html" class="btn btn-outline">💳 Wallet</a>
+      <button class="btn btn-outline" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-outline" onclick="clearAll()" style="color:#ff5e5e; border-color:#ff5e5e55;">🗑 Clear All</button>
+      <button class="btn btn-primary" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats-bar" id="stats-bar"></div>
+
+  <!-- USERS TABLE -->
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <h2>Registered Users</h2>
+    </div>
+    <div id="users-table-container"></div>
+  </div>
+
+  <!-- PURCHASE TABLE -->
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <h2>Purchase Records</h2>
+      <input class="search-input" id="search" placeholder="🔍 Search name or phone…" oninput="renderTable()" />
+    </div>
+    <div id="table-container"></div>
+  </div>
+
+  <script>
+    // ── Auth guard ──
+    if (sessionStorage.getItem('admin_auth') !== 'true') {
+      window.location.href = 'admin.html';
+    }
+
+    // ── Load data ──
+    function safeParse(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || '[]');
+      } catch (error) {
+        console.warn('Invalid JSON for', key, error);
+        return [];
+      }
+    }
+
+    let currentPurchases = [];
+
+    function getData() {
+      if (Array.isArray(currentPurchases)) {
+        return currentPurchases;
+      }
+      currentPurchases = Array.isArray(safeParse('purchases')) ? safeParse('purchases') : [];
+      return currentPurchases;
+    }
+
+    async function loadPurchases() {
+      try {
+        const res = await fetch('/api/purchases', {
+          headers: { 'x-admin-password': 'kuipu' }
+        });
+        if (!res.ok) throw new Error('Unable to load purchases');
+        const data = await res.json();
+        currentPurchases = Array.isArray(data.purchases) ? data.purchases : [];
+        localStorage.setItem('purchases', JSON.stringify(currentPurchases));
+        renderStats();
+        renderTable();
+      } catch (error) {
+        currentPurchases = Array.isArray(safeParse('purchases')) ? safeParse('purchases') : [];
+        renderStats();
+        renderTable();
+      }
+    }
+
+    function getUsers() {
+      return Array.isArray(safeParse('users')) ? safeParse('users') : [];
+    }
+
+    async function persistPurchaseUpdate(id, updates) {
+      try {
+        await fetch(`/api/purchases/${id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': 'kuipu'
+          },
+          body: JSON.stringify(updates)
+        });
+      } catch (error) {
+        console.warn('Unable to sync purchase update', error);
+      }
+    }
+
+    async function persistPurchaseDelete(id) {
+      try {
+        await fetch(`/api/purchases/${id}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-password': 'kuipu' }
+        });
+      } catch (error) {
+        console.warn('Unable to delete purchase', error);
+      }
+    }
+
+    async function persistPurchaseClearAll() {
+      try {
+        await fetch('/api/purchases', {
+          method: 'DELETE',
+          headers: { 'x-admin-password': 'kuipu' }
+        });
+      } catch (error) {
+        console.warn('Unable to clear purchases', error);
+      }
+    }
+
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/users', {
+          headers: { 'x-admin-password': 'kuipu' }
+        });
+        if (!res.ok) throw new Error('Unable to load users');
+        const data = await res.json();
+        renderUsers(Array.isArray(data.users) ? data.users : []);
+      } catch (error) {
+        const fallbackUsers = getUsers().map(user => ({
+          id: user.id || Date.now(),
+          name: user.name || '',
+          email: user.email || '',
+          username: user.username || user.email || '',
+          createdAt: user.createdAt || '',
+          receivePermission: Boolean(user.receivePermission)
+        }));
+        renderUsers(fallbackUsers);
+      }
+    }
+
+    function renderUsers(users) {
+      const container = document.getElementById('users-table-container');
+      if (!users.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No registered users found.</p>
+          </div>`;
+        return;
+      }
+
+      const rows = users.map(user => {
+        const username = String(user.username || user.email || '').trim();
+        const email = String(user.email || '').trim();
+        const name = String(user.name || '').trim();
+        const created = String(user.createdAt || '—');
+        const permission = user.receivePermission ? 'Allowed' : 'Denied';
+        return `
+          <tr>
+            <td>${user.id || ''}</td>
+            <td><strong>${name}</strong></td>
+            <td>${email}</td>
+            <td>${username}</td>
+            <td>${created}</td>
+            <td>${permission}</td>
+          </tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Username</th>
+              <th>Created</th>
+              <th>Receive</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function updateUserPermission(username, allowed) {
+      if (!username) return;
+      const users = getUsers().map(u => u.username === username ? { ...u, receivePermission: allowed } : u);
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    function getCurrentAccount(username) {
+      return getUsers().find(u => u.username === username) || null;
+    }
+
+    function getWalletBalance() {
+      return parseFloat(localStorage.getItem('wallet_balance') || '0');
+    }
+
+    function setWalletBalance(value) {
+      localStorage.setItem('wallet_balance', value.toFixed(2));
+      localStorage.setItem('wallet_updated', new Date().toLocaleString());
+    }
+
+    function addWalletTx(type, amount, desc, note) {
+      const txs = JSON.parse(localStorage.getItem('wallet_tx') || '[]');
+      txs.push({
+        id: Date.now(),
+        date: new Date().toLocaleString(),
+        type,
+        amount: amount.toFixed(2),
+        desc,
+        note: note || ''
+      });
+      localStorage.setItem('wallet_tx', JSON.stringify(txs));
+    }
+
+    // ── Stats ──
+    function renderStats() {
+      const data = getData();
+      const users = getUsers();
+      const total = data.length;
+      const revenue = data.reduce((sum, r) => {
+        const totalValue = String(r.total || '').replace('$', '');
+        const n = parseFloat(totalValue);
+        return sum + (isNaN(n) ? 0 : n);
+      }, 0);
+      const plans = {};
+      let allowedReceive = 0;
+      data.forEach(r => {
+        const plan = String(r.plan || 'Unknown');
+        plans[plan] = (plans[plan] || 0) + 1;
+        if (r.receivePermission) allowedReceive++;
+      });
+      const accountsAllowed = users.filter(u => u.receivePermission).length;
+      const topPlan = Object.entries(plans).sort((a,b) => b[1]-a[1])[0]?.[0] || '—';
+
+      document.getElementById('stats-bar').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value">${total}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value">$${revenue.toFixed(2)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Top Plan</div>
+          <div class="stat-value" style="font-size:1.3rem">${topPlan}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Allowed Records</div>
+          <div class="stat-value">${allowedReceive}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Allowed Accounts</div>
+          <div class="stat-value">${accountsAllowed}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Starter Orders</div>
+          <div class="stat-value">${plans['Starter'] || 0}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pro Orders</div>
+          <div class="stat-value">${plans['Pro'] || 0}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Enterprise Orders</div>
+          <div class="stat-value">${plans['Enterprise'] || 0}</div>
+        </div>
+      `;
+    }
+
+    // ── Table ──
+    function renderTable() {
+      const query = document.getElementById('search').value.toLowerCase();
+      const data  = getData().filter(r => {
+        const name = String(r.name || '');
+        const username = String(r.username || '');
+        const phone = String(r.phone || '');
+        const plan = String(r.plan || '');
+        return (
+          name.toLowerCase().includes(query) ||
+          username.toLowerCase().includes(query) ||
+          phone.toLowerCase().includes(query) ||
+          plan.toLowerCase().includes(query)
+        );
+      });
+
+      const container = document.getElementById('table-container');
+
+      if (data.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No purchase records found.</p>
+          </div>`;
+        return;
+      }
+
+      const rows = data.map(r => {
+        const plan = String(r.plan || 'Unknown');
+        const name = String(r.name || '');
+        const username = String(r.username || '');
+        const phone = String(r.phone || '');
+        const price = String(r.price || '');
+        const tax = String(r.tax || '');
+        const total = String(r.total || '');
+        const status = String(r.status || '');
+        const receiveLabel = r.receivePermission ? 'Allowed' : 'Denied';
+
+        return `
+          <tr>
+            <td>${r.id || ''}</td>
+            <td>${String(r.date || '')}</td>
+            <td><strong>${name}</strong></td>
+            <td>${username}</td>
+            <td>${phone}</td>
+            <td><span class="badge-plan ${plan}">${plan}</span></td>
+            <td>${price}</td>
+            <td>${tax}</td>
+            <td class="total-highlight">${total}</td>
+            <td>${receiveLabel}</td>
+            <td><span class="badge-status">${status}</span></td>
+            <td>
+                  <button class="btn-toggle" onclick="toggleReceivePermission(${r.id})">
+                    ${r.receivePermission ? 'Revoke' : 'Allow'}
+                  </button>
+                  ${status !== 'Confirmed' ? `<button class="btn btn-primary" onclick="confirmPayment(${r.id})">Confirm</button>` : ''}
+                  <button class="btn btn-outline" onclick="showReceipt(${r.id})">View</button>
+                  <button class="btn-delete" onclick="deleteRecord(${r.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Account</th>
+              <th>Phone</th>
+              <th>Plan</th>
+              <th>Price</th>
+              <th>Tax</th>
+              <th>Total</th>
+              <th>Receive</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    // ── Delete one record ──
+    async function toggleReceivePermission(id) {
+      const data = getData();
+      const updated = data.map(r => {
+        if (r.id !== id) return r;
+        const allowed = !r.receivePermission;
+        if (r.username) {
+          updateUserPermission(r.username, allowed);
+        }
+        if (allowed && r.total) {
+          var amt = parseFloat(String(r.total).replace('$', ''));
+          if (!isNaN(amt) && amt > 0) {
+            setWalletBalance(getWalletBalance() + amt);
+            addWalletTx('add', amt, 'Admin allow credit for ' + (r.username || r.name || 'user'), 'Purchase ID ' + r.id);
+          }
+        }
+        return { ...r, receivePermission: allowed };
+      });
+      currentPurchases = updated;
+      localStorage.setItem('purchases', JSON.stringify(updated));
+      renderStats();
+      renderTable();
+      await persistPurchaseUpdate(id, { receivePermission: updated.find(r => r.id === id)?.receivePermission });
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm('Delete this record?')) return;
+      const updated = getData().filter(r => r.id !== id);
+      currentPurchases = updated;
+      localStorage.setItem('purchases', JSON.stringify(updated));
+      renderStats();
+      renderTable();
+      await persistPurchaseDelete(id);
+    }
+
+    async function confirmPayment(id) {
+      const data = getData();
+      const updated = data.map(r => {
+        if (r.id !== id) return r;
+        return { ...r, status: 'Confirmed' };
+      });
+      currentPurchases = updated;
+      localStorage.setItem('purchases', JSON.stringify(updated));
+      renderStats();
+      renderTable();
+      await persistPurchaseUpdate(id, { status: 'Confirmed' });
+      alert('Payment confirmed.');
+    }
+
+    // ── Clear all ──
+    async function clearAll() {
+      if (!confirm('Delete ALL purchase records? This cannot be undone.')) return;
+      currentPurchases = [];
+      localStorage.removeItem('purchases');
+      renderStats();
+      renderTable();
+      await persistPurchaseClearAll();
+    }
+
+    // ── Export CSV ──
+    function exportCSV() {
+      const data = getData();
+      if (data.length === 0) { alert('No records to export.'); return; }
+      const headers = ['ID','Date','Name','Account','Phone','Plan','Price','Tax','Total','Receive','Status'];
+      const rows = data.map(r => {
+        const id = r.id || '';
+        const date = `"${String(r.date || '')}"`;
+        const name = `"${String(r.name || '')}"`;
+        const account = `"${String(r.username || '')}"`;
+        const phone = String(r.phone || '');
+        const plan = String(r.plan || '');
+        const price = String(r.price || '');
+        const tax = String(r.tax || '');
+        const total = String(r.total || '');
+        const receive = r.receivePermission ? 'Allowed' : 'Denied';
+        const status = String(r.status || '');
+        return [id, date, name, account, phone, plan, price, tax, total, receive, status].join(',');
+      });
+      const csv  = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href = url; a.download = 'purchases.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ── Logout ──
+    function logout() {
+      sessionStorage.removeItem('admin_auth');
+      window.location.href = 'admin.html';
+    }
+
+    // ---- Receipt modal functions ----
+    function showReceipt(id){
+      var purchases = getData();
+      var p = purchases.find(function(x){ return String(x.id) === String(id); });
+      if(!p){ alert('Receipt not found.'); return; }
+      var overlay = document.getElementById('receipt-overlay');
+      overlay.querySelector('#rcpt-id').textContent = p.id || '';
+      overlay.querySelector('#rcpt-date').textContent = p.date || '';
+      overlay.querySelector('#rcpt-name').textContent = p.name || '';
+      overlay.querySelector('#rcpt-account').textContent = p.username || '';
+      overlay.querySelector('#rcpt-plan').textContent = p.plan || '';
+      overlay.querySelector('#rcpt-total').textContent = p.total || '';
+      overlay.querySelector('#rcpt-payment').textContent = p.payment || '';
+      overlay.classList.add('active');
+    }
+    function closeReceipt(e){
+      var overlay = document.getElementById('receipt-overlay');
+      if(e && e.target && e.target === overlay){ overlay.classList.remove('active'); return; }
+      overlay.classList.remove('active');
+    }
+
+    // ── Init ──
+    renderStats();
+    renderTable();
+    loadPurchases();
+    loadUsers();
+  </script>
+  <!-- RECEIPT MODAL -->
+  <div class="receipt-overlay" id="receipt-overlay" onclick="closeReceipt(event)">
+    <div class="receipt-modal">
+      <button class="qr-close" onclick="closeReceipt()" style="float:right;background:none;border:none;font-size:16px;cursor:pointer">&#10005;</button>
+      <h4>Receipt</h4>
+      <div class="receipt-row"><div>ID</div><div id="rcpt-id">—</div></div>
+      <div class="receipt-row"><div>Date</div><div id="rcpt-date">—</div></div>
+      <div class="receipt-row"><div>Name</div><div id="rcpt-name">—</div></div>
+      <div class="receipt-row"><div>Account</div><div id="rcpt-account">—</div></div>
+      <div class="receipt-row"><div>Plan</div><div id="rcpt-plan">—</div></div>
+      <div class="receipt-row"><div>Total</div><div id="rcpt-total">—</div></div>
+      <div class="receipt-row"><div>Payment</div><div id="rcpt-payment">—</div></div>
+    </div>
+  </div>
+</body>
+</html>

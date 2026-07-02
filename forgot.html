@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Forgot Password - WebBuy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Forgot Password</h1>
+    <form id="forgot-form">
+      <label>Enter your registered Gmail address<input type="email" name="email" required /></label>
+      <button type="submit" class="btn btn-primary">Send reset link</button>
+    </form>
+    <div id="msg"></div>
+  </main>
+  <script>
+    document.getElementById('forgot-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      const res = await fetch('/api/forgot', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({email}) });
+      const data = await res.json();
+      if (!res.ok) return document.getElementById('msg').textContent = data.error || 'Request failed';
+      document.getElementById('msg').textContent = 'If that address exists, a reset link has been sent.';
+    });
+  </script>
+</body>
+</html>

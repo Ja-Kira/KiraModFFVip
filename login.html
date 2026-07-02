@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - WebBuy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Login</h1>
+    <form id="login-form">
+      <label>Email<input type="email" name="email" required /></label>
+      <label>Password<input type="password" name="password" required /></label>
+      <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+    <p><a href="register.html">Create account</a> • <a href="forgot.html">Forgot password?</a></p>
+    <div id="msg"></div>
+  </main>
+  <script>
+    function normalizeUser(user, fallbackEmail, fallbackName) {
+      if (!user) return null;
+      const email = String(user.email || fallbackEmail || '').trim();
+      const name = String(user.name || fallbackName || email || 'User').trim();
+      const base = String(user.username || user.email || email || name || 'user').trim();
+      const username = base.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 24) || 'user';
+      return { id: user.id || Date.now(), name, email, username, password: user.password || '' };
+    }
+
+    function syncLocalUser(user) {
+      const normalized = normalizeUser(user);
+      if (!normalized) return null;
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const existing = users.find(u => u.email === normalized.email);
+      const merged = { ...(existing || {}), ...normalized, password: existing?.password || normalized.password };
+      if (existing) {
+        const idx = users.findIndex(u => u.email === normalized.email);
+        users[idx] = merged;
+      } else {
+        users.push(merged);
+      }
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('current_user', JSON.stringify({ id: merged.id, name: merged.name, email: merged.email, username: merged.username }));
+      return { id: merged.id, name: merged.name, email: merged.email, username: merged.username };
+    }
+
+    async function loginServer(email, password) {
+      const res = await fetch('/api/login', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({email,password}) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+      return data.user;
+    }
+
+    function loginLocal(email, password) {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const user = users.find(u => u.email === email && u.password === btoa(password));
+      if (!user) throw new Error('Invalid credentials');
+      return syncLocalUser({ id: user.id, name: user.name, email: user.email, username: user.username || user.email.split('@')[0], password: user.password });
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const email = f.email.value.trim();
+      const password = f.password.value;
+      const msgEl = document.getElementById('msg');
+      msgEl.textContent = '';
+      try {
+        const user = await loginServer(email, password);
+        syncLocalUser(user);
+        window.location = '/';
+      } catch (err) {
+        try {
+          loginLocal(email, password);
+          msgEl.textContent = 'Logged in locally (offline). Redirecting…';
+          setTimeout(() => window.location = '/', 600);
+        } catch (err2) {
+          msgEl.textContent = err2.message || 'Login failed';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
